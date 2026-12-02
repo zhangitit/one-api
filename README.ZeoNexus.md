@@ -120,3 +120,36 @@ docker compose --env-file deploy/.env -f deploy/docker-compose.1.1.yml config -q
 ```
 
 The integration test uses a local OpenAI-compatible upstream and validates HMAC, replay and query tamper rejection, encrypted channel storage, tenant/model isolation, stream and non-stream relay, quota settlement, usage export, balance reconciliation and revocation.
+
+## Claude code cli
+
+
+第一步：在macos上 备份原先文件 /Users/XXX/.claude/settings.json 为 /Users/XXX/.claude/settings.json.bak. 
+第二部：打开 /Users/XXX/.claude/settings.json，在 ANTHROPIC_AUTH_TOKEN 填写 https://ai.zeotrue.com/workspace 上申请的聚合api key。json 内容如下
+
+{
+  "theme": "auto",
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://oneapi.zitusaas.com",
+    "ANTHROPIC_AUTH_TOKEN": "",
+    "ANTHROPIC_MODEL": "athandra-claude-opus-5",
+
+    "ANTHROPIC_DEFAULT_FABLE_MODEL": "athandra-claude-fable-5-1",
+    "ANTHROPIC_DEFAULT_FABLE_MODEL_NAME": "Fable 5.1",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL": "athandra-claude-opus-5",
+    "ANTHROPIC_DEFAULT_OPUS_MODEL_NAME": "Opus 5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL": "athandra-claude-sonnet-5",
+    "ANTHROPIC_DEFAULT_SONNET_MODEL_NAME": "Sonnet 5",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL": "athandra-claude-sonnet-4-6",
+    "ANTHROPIC_DEFAULT_HAIKU_MODEL_NAME": "Sonnet 4.6 (fast)",
+
+    "ANTHROPIC_CUSTOM_MODEL_OPTION": "athandra-claude-opus-5-5",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_NAME": "Opus 5.5",
+    "ANTHROPIC_CUSTOM_MODEL_OPTION_DESCRIPTION": "更强推理",
+
+    "ANTHROPIC_SMALL_FAST_MODEL": "athandra-claude-sonnet-4-6",
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "80000",
+    "MAX_THINKING_TOKENS": "0",
+    "API_TIMEOUT_MS": "600000"
+  }
+}

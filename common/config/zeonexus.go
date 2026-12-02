@@ -24,6 +24,16 @@ var ZeoNexusMaxRequestBodyBytes = envInt64("ZEO_NEXUS_MAX_REQUEST_BODY_BYTES", 4
 var ZeoNexusAllowedUpstreamHosts = splitEnv("ZEO_NEXUS_ALLOWED_UPSTREAM_HOSTS")
 var ZeoNexusAllowInsecureHTTP = strings.EqualFold(os.Getenv("ZEO_NEXUS_ALLOW_INSECURE_HTTP"), "true")
 
+// Inline base64 image blocks travel inside the request body, so the body size
+// limit and the per-image allowance below bound them. Remote image URLs and
+// audio inputs still cannot be bounded and stay rejected. Set
+// ZEO_NEXUS_ALLOW_BASE64_IMAGES=false to restore the previous fail-closed rule.
+var ZeoNexusAllowBase64Images = !strings.EqualFold(os.Getenv("ZEO_NEXUS_ALLOW_BASE64_IMAGES"), "false")
+
+// A single image costs at most ~3.3k prompt tokens once Claude resizes it to a
+// 1568px long edge; 4096 keeps the reservation conservative for every model.
+var ZeoNexusImageReserveTokens = envInt64("ZEO_NEXUS_IMAGE_RESERVE_TOKENS", 4096)
+
 func init() {
 	if ZeoNexusProfile == "" {
 		ZeoNexusProfile = "aggregation"

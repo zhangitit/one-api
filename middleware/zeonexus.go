@@ -247,13 +247,15 @@ func prepareZeoReservation(c *gin.Context) (int64, int64, error) {
 		if value, exists := request["max_tokens"]; !exists || json.Unmarshal(value, &maxTokens) != nil || maxTokens < 0 || string(value) == "null" {
 			return 0, 0, fmt.Errorf("max_tokens 必须为非负整数")
 		}
-		if err := validateAnthropicReservation(request); err != nil {
+		inputs, err := validateAnthropicReservation(request)
+		if err != nil {
 			return 0, 0, err
 		}
-		return int64(len(body)) + 1024, maxTokens, nil
+		return applyImageReservation(int64(len(body))+1024, inputs), maxTokens, nil
 	}
 	mode := relaymode.Name(relaymode.GetByPath(c.Request.URL.Path))
 	output := int64(0)
+	var inputs zeoBinaryInputs
 	if mode == "chat" {
 		output = config.ZeoNexusDefaultReserveTokens
 		provided := false
@@ -269,9 +271,14 @@ func prepareZeoReservation(c *gin.Context) (int64, int64, error) {
 				provided = true
 			}
 		}
-		// Tool schemas count towards the conservative byte bound. Binary vision inputs do not.
+		// Tool schemas count towards the conservative byte bound. Inline base64
+		// images are validated and charged per image; remote or audio inputs fail.
 		if bytes.Contains(body, []byte(`"image_url"`)) || bytes.Contains(body, []byte(`"input_audio"`)) {
-			return 0, 0, fmt.Errorf("此网关暂不支持无法预估预算的图像或音频输入")
+			found, err := validateOpenAIBinaryInputs(body)
+			if err != nil {
+				return 0, 0, err
+			}
+			inputs = found
 		}
 		request["max_tokens"] = json.RawMessage(strconv.FormatInt(output, 10))
 		if _, exists := request["max_completion_tokens"]; exists {
@@ -285,7 +292,7 @@ func prepareZeoReservation(c *gin.Context) (int64, int64, error) {
 		c.Request.Body = io.NopCloser(bytes.NewReader(body))
 	}
 	// Token arrays can include one token per integer, still bounded by their serialized bytes.
-	return int64(len(body)) + 1024, output, nil
+	return applyImageReservation(int64(len(body))+1024, inputs), output, nil
 }
 
 type firstByteWriter struct {

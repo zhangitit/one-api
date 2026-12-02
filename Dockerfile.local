@@ -1,0 +1,30 @@
+# 本地联调用：只构建 Go API，跳过 web/default、web/berry、web/air 三套前端。
+# 上游 Dockerfile 需要 node:16 与三次 npm install，本机网络下拉取和构建都过慢。
+# 代价：没有管理界面（/ 返回 404），/api 与 /v1 接口完整可用。
+FROM golang:alpine AS builder
+
+RUN apk add --no-cache gcc musl-dev sqlite-dev build-base
+
+ENV GO111MODULE=on \
+    CGO_ENABLED=1 \
+    GOOS=linux \
+    GOPROXY=https://goproxy.cn,direct \
+    GOSUMDB=off
+
+WORKDIR /build
+
+ADD go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+RUN go build -trimpath -ldflags "-s -w" -o one-api
+
+FROM alpine:3.20
+
+RUN apk add --no-cache ca-certificates tzdata
+
+COPY --from=builder /build/one-api /one-api
+
+EXPOSE 3000
+WORKDIR /data
+ENTRYPOINT ["/one-api"]
