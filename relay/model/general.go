@@ -26,6 +26,9 @@ type GeneralOpenAIRequest struct {
 	Messages            []Message       `json:"messages,omitempty"`
 	Model               string          `json:"model,omitempty"`
 	Store               *bool           `json:"store,omitempty"`
+	EnableThinking      *bool           `json:"enable_thinking,omitempty"`
+	ThinkingBudget      *int            `json:"thinking_budget,omitempty"`
+	PreserveThinking    *bool           `json:"preserve_thinking,omitempty"`
 	ReasoningEffort     *string         `json:"reasoning_effort,omitempty"`
 	Metadata            any             `json:"metadata,omitempty"`
 	FrequencyPenalty    *float64        `json:"frequency_penalty,omitempty"`
@@ -58,6 +61,11 @@ type GeneralOpenAIRequest struct {
 	Input          any    `json:"input,omitempty"`
 	EncodingFormat string `json:"encoding_format,omitempty"`
 	Dimensions     int    `json:"dimensions,omitempty"`
+	// Common rerank API used by GPUStack and OpenAI-compatible gateways.
+	Query           string `json:"query,omitempty"`
+	Documents       []any  `json:"documents,omitempty"`
+	TopN            int    `json:"top_n,omitempty"`
+	ReturnDocuments *bool  `json:"return_documents,omitempty"`
 	// https://platform.openai.com/docs/api-reference/images/create
 	Prompt  any     `json:"prompt,omitempty"`
 	Quality *string `json:"quality,omitempty"`

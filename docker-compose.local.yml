@@ -1,0 +1,8 @@
+# 本地开发用覆盖文件：让 compose 构建当前分支源码，而不是拉取上游 justsong/one-api 镜像。
+# 用法：docker compose -f docker-compose.yml -f docker-compose.local.yml up -d --build
+services:
+  one-api:
+    image: zeonexus/gateway:local
+    build:
+      context: .
+      dockerfile: Dockerfile.local

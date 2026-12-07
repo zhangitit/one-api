@@ -1,0 +1,11 @@
+.git
+.github
+data
+logs
+**/.env
+**/.env.*
+**/cert*
+**/*.pem
+**/*.key
+web/*/node_modules
+web/*/build
